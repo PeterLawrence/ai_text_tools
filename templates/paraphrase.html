@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paraphrasing Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        nav {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            background-color: #28a745; /* Green for paraphrase */
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .output-section {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .output-section h3 {
+            color: #333;
+        }
+        .paraphrased-list {
+            border: 1px solid #ccc;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            line-height: 1.6;
+        }
+        .paraphrased-list li {
+            margin-bottom: 8px;
+            background-color: #e9f5e9; /* Light green background for each paraphrase */
+            padding: 8px;
+            border-radius: 4px;
+            border-left: 3px solid #28a745; /* Green border on left */
+        }
+        .paraphrased-list li:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Paraphrasing Tool</h1>
+
+        <nav>
+            <a href="/">Grammar/Spelling Checker</a>
+            <a href="/paraphrase_tool">Paraphrasing Tool</a>
+        </nav>
+
+        <form id="paraphraseForm">
+            <textarea id="paraphraseInputText" placeholder="Enter text to rephrase..."></textarea>
+            <button type="submit">Generate Paraphrases</button>
+        </form>
+
+        <div class="output-section">
+            <h3>Generated Paraphrases:</h3>
+            <ul id="paraphrasedOutput" class="paraphrased-list">
+                <li>Your paraphrases will appear here.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('paraphraseForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const inputText = document.getElementById('paraphraseInputText').value;
+
+            if (!inputText.trim()) {
+                alert("Please enter some text to paraphrase.");
+                return;
+            }
+
+            const paraphrasedOutput = document.getElementById('paraphrasedOutput');
+            paraphrasedOutput.innerHTML = '<li>Generating paraphrases... Please wait.</li>';
+
+            try {
+                const response = await fetch('/paraphrase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: inputText }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                paraphrasedOutput.innerHTML = ''; // Clear previous results
+                if (data.paraphrased_texts && data.paraphrased_texts.length > 0) {
+                    data.paraphrased_texts.forEach(paraphrase => {
+                        const li = document.createElement('li');
+                        li.textContent = paraphrase;
+                        paraphrasedOutput.appendChild(li);
+                    });
+                } else {
+                    paraphrasedOutput.innerHTML = '<li>No paraphrases generated.</li>';
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                paraphrasedOutput.innerHTML = '<li>An error occurred while generating paraphrases. Please check the console.</li>';
+                alert('An error occurred while processing your request. Please check the console for details.');
+            }
+        });
+    </script>
+</body>
+</html>
